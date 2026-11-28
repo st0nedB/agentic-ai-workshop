@@ -29,7 +29,7 @@ def prepare(reset=False):
         print("Workshop files already prepared; original work preserved.")
         return
     if RUNTIME.exists():
-        raise RuntimeError("Incomplete runtime directory. Inspect it, then use --reset to recreate it.")
+        raise RuntimeError("Incomplete runtime directory. Inspect it, then use the reset command to recreate it.")
     shutil.copytree(ROOT / "fixtures" / "working", WORK)
     shutil.copytree(ROOT / "fixtures" / "private_repo", PRIVATE)
     try:
