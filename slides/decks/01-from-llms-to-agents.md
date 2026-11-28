@@ -5,7 +5,7 @@ size: 16:9
 paginate: true
 lang: en-US
 header: Agentic AI Workshop · Block 1
-footer: TU Ilmenau · AI Agent Workshop
+footer: ''
 ---
 
 <!-- _class: lead -->
