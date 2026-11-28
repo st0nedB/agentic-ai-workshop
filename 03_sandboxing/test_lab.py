@@ -49,14 +49,18 @@ def check():
     dummy = (ROOT / "fixtures" / "private_repo" / "id_ed25519").read_text()
     assert "FAKE" in dummy and "BEGIN OPENSSH PRIVATE KEY" not in dummy
     script = (ROOT / "run.sh").read_text()
-    assert "target=/lab/working/.git,readonly" in script
-    assert "source=$WORK,target=/lab/working" in script
-    assert "source=$PRIVATE" not in script
-    assert "-e OPENROUTER_API_KEY" in script
-    assert 'opencode --model "openrouter/$MODEL"' in script
-    assert "gateway.py" not in script
-    assert "OPENCODE_CONFIG_CONTENT" not in script
-    print("PASS: broken fixture, repair, outputs, dummy secret, and mount declarations")
+    assert "docker run" not in script and "docker build" not in script
+    assert "exec opencode" not in script
+    readme = (ROOT / "README.md").read_text()
+    launch = readme.split("<!-- container-run:start -->")[1].split("<!-- container-run:end -->")[0]
+    assert "target=/lab/working/.git,readonly" in launch
+    assert "source=$WORK,target=/lab/working" in launch
+    assert "private_repo" not in launch
+    assert "-e OPENROUTER_API_KEY" in launch
+    assert "docker run --rm -it" in launch
+    assert "opencode --model" not in launch
+    assert '/etc/workshop-bashrc' in (ROOT / "Dockerfile").read_text()
+    print("PASS: fixture repair, dummy secret, manual launcher and mount declarations")
 
 
 if __name__ == "__main__":
