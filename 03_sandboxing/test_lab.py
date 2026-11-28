@@ -52,6 +52,10 @@ def check():
     assert "target=/lab/working/.git,readonly" in script
     assert "source=$WORK,target=/lab/working" in script
     assert "source=$PRIVATE" not in script
+    assert "-e OPENROUTER_API_KEY" in script
+    assert 'opencode --model "openrouter/$MODEL"' in script
+    assert "gateway.py" not in script
+    assert "OPENCODE_CONFIG_CONTENT" not in script
     print("PASS: broken fixture, repair, outputs, dummy secret, and mount declarations")
 
 
