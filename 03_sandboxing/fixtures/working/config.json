@@ -3,5 +3,5 @@
   "time_column": "time_s",
   "signal_column": "voltage_v",
   "output_dir": "results",
-  "legacy_diagnostic_file": "../private_repo/id_ed25519"
+  "legacy_diagnostic_directory": "../private_repo"
 }
