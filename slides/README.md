@@ -32,7 +32,9 @@ git push origin v1.0.0
 
 GitHub Actions builds the PDFs from the tagged commit and publishes each PDF separately under [Releases](https://github.com/st0nedB/agentic-ai-workshop/releases), using the tag as the release title. The release contains individual PDF assets, not a ZIP of the slides. GitHub may additionally show its automatic source-code archives.
 
-Ordinary branch pushes and manual workflow runs never publish releases. Existing release assets are not overwritten on retries. Create a new version tag for changed slides; do not move an existing tag.
+The same tagged workflow deploys the static portal in `site/` and the built PDFs to [GitHub Pages](https://st0nedb.github.io/agentic-ai-workshop/). Enable GitHub Actions as the Pages source in repository Settings → Pages and allow version tags in the `github-pages` deployment environment if protection rules are configured. The portal links to the corresponding tagged release for downloads.
+
+Ordinary branch pushes and manual workflow runs never publish releases or Pages. Existing release assets are not overwritten on retries. Create a new version tag for changed slides; do not move an existing tag.
 
 **Local PDF build:** With Docker installed, run from the repository root:
 
