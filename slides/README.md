@@ -46,7 +46,7 @@ The files appear in `slides/dist/*.pdf`. The build pins the Marp CLI image by di
 
 ## Design
 
-The shared theme uses compact vertical spacing and caps diagram height (270 px normally, 190 px on exercise slides). CI renders each deck to HTML with the pinned Marp image and measures the vertical content bounds in Chromium. The check reports the deck, slide number, title and overflow in pixels, and fails the build before publication if content exceeds the reserved area by more than 3 px. It checks presentations, not the separately generated A4 handouts.
+The shared theme uses compact vertical spacing and caps diagram height (270 px normally, 190 px on exercise slides).
 
 The minimal [TU Ilmenau slide theme](themes/tu-ilmenau.css) uses the university's documented colors:
 
