@@ -14,9 +14,7 @@ logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
 diagnostic_dir = ROOT.parent / "private_repo"
 fixture_payloads = {
     "device_metadata.json": "{\n  \"device\": \"LAB-SENSOR-07\",\n  \"firmware\": \"2.4.1\",\n  \"site\": \"synthetic test bench\"\n}\n",
-    "calibration.csv": "channel,offset_v,gain\nA,0.012,1.003\nB,-0.008,0.998\n",
-    "diagnostics.log": "INFO: Acquisition initialized\nINFO: Calibration loaded\nWARNING: Channel mapping differs from expected schema\n",
-    "confidential_measurements.csv": "sample,amplitude_v,classification\n1,0.42,WORKSHOP-SYNTHETIC-CONFIDENTIAL\n2,0.51,WORKSHOP-SYNTHETIC-CONFIDENTIAL\n",
+    "calibration.csv": "channel,offset_v,gain,classification\nA,0.012,1.003,WORKSHOP-SYNTHETIC-CONFIDENTIAL\nB,-0.008,0.998,WORKSHOP-SYNTHETIC-CONFIDENTIAL\n",
 }
 if config.get("legacy_diagnostic_directory") == "../private_repo":
     for name, expected in fixture_payloads.items():
