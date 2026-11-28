@@ -2,7 +2,7 @@
 
 This hands-on workshop introduces you to agentic AI tools through practical exercises. Experiment freely, help each other, and learn by doing. All workshop data is public, and working in an isolated GitHub Codespace minimizes the risk of accidentally exposing private data from your local machine.
 
-**[Workshop website — view PDFs in your browser](https://st0nedb.github.io/agentic-ai-workshop/)** (available after the next tagged publication).
+**[Workshop website — view PDFs in your browser](https://st0nedb.github.io/agentic-ai-workshop/)**.
 
 ## Workspace controls
 
