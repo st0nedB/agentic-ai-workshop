@@ -77,7 +77,7 @@ Using the analysis files and code from Exercise 2, find and connect an Excalidra
 
 ### [Exercise 4 — One task, two security boundaries](03_sandboxing/README.md)
 
-Compare OpenCode running directly in Codespaces with the same agent inside a restricted Docker container. The exercise uses only synthetic measurements and an invalid dummy SSH key. New Codespaces include Docker-in-Docker. Existing Codespaces created before this feature was added need a rebuild.
+Compare OpenCode running directly in Codespaces with the same agent inside a restricted Docker container. The exercise uses only synthetic measurements and a locally generated, unauthorized test SSH key. New Codespaces include Docker-in-Docker. Existing Codespaces created before this feature was added need a rebuild.
 
 ## Workshop materials
 
