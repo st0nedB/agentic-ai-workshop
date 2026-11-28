@@ -27,17 +27,17 @@ section {
   border-top: 12px solid var(--tu-green);
   color: var(--tu-text);
   font-family: Arial, "Liberation Sans", sans-serif;
-  font-size: 29px;
+  font-size: 27px;
   line-height: 1.28;
-  padding: 68px 75px 70px;
+  padding: 50px 75px;
 }
 
 section h1 {
   color: var(--tu-blue);
-  font-size: 50px;
+  font-size: 46px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 section h2 {
@@ -53,11 +53,11 @@ section h3 {
 
 section p,
 section li {
-  line-height: 1.35;
+  line-height: 1.25;
 }
 
 section li {
-  margin-bottom: 9px;
+  margin-bottom: 5px;
 }
 
 section strong,
@@ -72,8 +72,8 @@ section a {
 section blockquote {
   background: var(--tu-light);
   border-left: 8px solid var(--tu-orange);
-  margin: 22px 0;
-  padding: 14px 25px;
+  margin: 12px 0;
+  padding: 10px 20px;
 }
 
 section blockquote p {
@@ -105,11 +105,11 @@ section header {
   font-size: 14px;
   left: 75px;
   right: 75px;
-  top: 27px;
+  top: 18px;
 }
 
 section footer {
-  bottom: 22px;
+  bottom: 15px;
   color: var(--tu-muted);
   font-size: 14px;
   left: 75px;
@@ -117,7 +117,7 @@ section footer {
 }
 
 section::after {
-  bottom: 22px;
+  bottom: 15px;
   color: var(--tu-muted);
   font-size: 14px;
   right: 73px;
@@ -170,7 +170,7 @@ section.section::after {
 
 /* Compact layouts for technical diagrams and code walkthroughs. */
 section.compact {
-  font-size: 26px;
+  font-size: 25px;
 }
 section.compact h1, section.exercise h1, section.token h1 {
   margin-bottom: 18px;
@@ -194,8 +194,17 @@ section.exercise blockquote {
   padding: 10px 17px;
 }
 section.token {
-  font-size: 26px;
+  font-size: 25px;
 }
 section.token li {
   margin-bottom: 5px;
 }
+
+/* Keep vertical spacing predictable; diagrams retain their aspect ratio. */
+section h1, section h2, section h3 { margin-top: 0; }
+section p, section ul, section ol, section pre, section table { margin-top: 8px; margin-bottom: 8px; }
+section li > p { margin: 0; }
+section img { max-height: 270px; object-fit: contain; }
+section.exercise img { max-height: 190px; }
+section pre { padding: 12px 16px; }
+section.lead h1 { margin-bottom: 26px; }
