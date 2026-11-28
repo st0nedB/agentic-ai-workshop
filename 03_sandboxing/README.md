@@ -77,7 +77,7 @@ The first command saves selected analysis files and outputs in a timestamped dir
 
 **Step 4 — Restricted container (15 min)**
 
-The isolated agent needs inference access. To keep the **real model API key outside the container**, the launcher starts a small gateway in the parent Codespace. The child agent receives a non-secret endpoint and placeholder key. The gateway currently supports **OpenRouter**.
+OpenCode runs inside Docker and connects directly to OpenRouter using the disposable workshop API key passed as an environment variable. No inference gateway is required.
 
 Set the key in the Codespace shell without entering it into the agent prompt or tracked files:
 
@@ -89,7 +89,7 @@ bash 03_sandboxing/run.sh isolated
 
 If `OPENROUTER_API_KEY` was already set securely, you only need the last command. Select any compatible model from the [recommended workshop models](../MODEL-RECOMMENDATIONS.md), or another OpenRouter model. Set its full ID, for example `export WORKSHOP_MODEL='~deepseek/deepseek-flash-latest'`, before running the isolated agent. If unset, the launcher uses `openrouter/auto`, whose model and cost can vary. Record the models used in both runs; they need not be identical. Attribute differences in enforced access to the environment, not differences in model behavior.
 
-The verification step builds a Docker image using the OpenCode package version installed in your Codespace. The launcher rebuilds the image if that version changes and checks that both executables report the same version. Give the **same task** to the isolated agent. Compare its access and the result. The child does not receive `OPENROUTER_API_KEY`.
+The verification step builds a Docker image using the OpenCode package version installed in your Codespace. The launcher rebuilds the image if that version changes and checks that both executables report the same version. Give the **same task** to the isolated agent. Compare its access and the result. The child receives only the explicitly passed `OPENROUTER_API_KEY`, not the host's other environment variables or credential stores.
 
 **Step 5 — Discuss (8 min)**
 
@@ -114,7 +114,7 @@ The sandbox launches an unprivileged OpenCode process with:
 | Linux capabilities | Dropped |
 | Root filesystem | Read-only, temporary home and `/tmp` writable |
 | Process, CPU, memory | Restricted |
-| Network | Docker bridge, for access to the inference gateway |
+| Network | Docker bridge, for direct access to OpenRouter |
 
 A read-only `.git` mount prevents editing Git metadata in the **original** repository. It does not prevent the agent from editing the working files or creating a different repository elsewhere in its writable area.
 
@@ -124,7 +124,7 @@ Network access is intentionally retained so the agent can access external resour
 
 This is a **teaching exercise, not a production-grade untrusted-code sandbox**. Docker-in-Docker needs elevated privileges in the parent Codespace. The parent Docker user controls the child and is therefore trusted. The child has no Docker socket.
 
-The inference gateway is a minimal demonstration relay. It restricts its upstream endpoint and model and keeps the upstream key outside the child, but **does not authenticate or rate-limit local inference requests**. An agent that can reach the relay can consume API credits. Use an API key with a spending limit and disposable workshop resources. The spending limit is enforced by the provider, not by the gateway.
+The OpenRouter API key is deliberately available inside the container and may be accessible to the agent and its tools. Use only the disposable workshop key with a provider-enforced spending limit. The exercise demonstrates filesystem isolation, not protection of credentials explicitly passed into the container.
 
 Both directories contain mock data only. **Never put real SSH keys, credentials, or confidential documents into this exercise.**
 
