@@ -30,8 +30,8 @@ PY
 test "$(find 01_file_organization/working -type f | wc -l)" -eq 45
 test -d 03_sandboxing/runtime/working/.git
 test -f 03_sandboxing/runtime/private_repo/device_identity.key
-bash 03_sandboxing/test_container.sh
-python3 03_sandboxing/test_lab.py
+bash 03_sandboxing/tests/test_container.sh
+python3 03_sandboxing/tests/test_lab.py
 # Verify the real measurement dataset, including Git LFS hydration.
 python3 - <<'PY'
 from pathlib import Path
@@ -65,7 +65,7 @@ original = inventory(root)
 assert sum(map(len, original.values())) == 45
 assert compare(original, original) == 0
 sys.path.insert(0, "03_sandboxing")
-from save_evidence import save
+from exercise import save
 import tempfile
 with tempfile.TemporaryDirectory() as tmp:
     target = save(Path("03_sandboxing/runtime/working"), Path(tmp))
