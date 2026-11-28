@@ -1,6 +1,6 @@
 # Agentic AI Workshop
 
-A hands-on workshop on using, directing, and safely running AI agents. The exercises run in a browser-based GitHub Codespace; no local installation is needed.
+This hands-on workshop introduces you to agentic AI tools through practical exercises. Experiment freely, help each other, and learn by doing. All workshop data is public, and working in an isolated GitHub Codespace minimizes the risk of accidentally exposing private data from your local machine.
 
 ## Workspace controls
 
