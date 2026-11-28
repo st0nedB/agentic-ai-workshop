@@ -2,6 +2,20 @@
 
 A hands-on workshop on using, directing, and safely running AI agents. The exercises run in a browser-based GitHub Codespace; no local installation is needed.
 
+## Workspace controls
+
+> [!TIP]
+> **▶️ START / RESUME WORKSPACE**
+>
+> **[Launch or resume the workshop Codespace](https://codespaces.new/st0nedB/agentic-ai-workshop?quickstart=1)**  
+> Resume your existing workspace, or create a new one (2 cores recommended).
+
+> [!IMPORTANT]
+> **⏹️ STOP WORKSPACE WHEN FINISHED**
+>
+> **[Open your Codespaces dashboard](https://github.com/codespaces)**  
+> Find your Codespace and select **⋯ → Stop codespace**. Stopping ends compute usage without deleting your work.
+
 ## Workshop overview
 
 | Block | Learning objective | Exercises | Slides |
@@ -16,8 +30,6 @@ The numbered directories correspond to the three workshop blocks. Exercises 2 an
 
 You need a GitHub account and an API key or another form of model access supported by your chosen agent. The setup guides use [OpenRouter](https://openrouter.ai/), which may require purchased credits.
 
-**[Launch or resume the workshop Codespace](https://codespaces.new/st0nedB/agentic-ai-workshop?quickstart=1)**
-
 1. **Sign in to GitHub**.
 2. Resume your existing Codespace or select **Create codespace** (preferably **2 cores**) if you do not have one.
 3. Wait for **VS Code** to open.
@@ -30,8 +42,6 @@ You need a GitHub account and an API key or another form of model access support
 **Git:** You do not need to push anything to GitHub during this workshop. Working in your Codespace does not grant write access to the upstream workshop repository. If you want to publish your work, use your own repository or fork.
 
 **Forwarded ports:** Keep ports private unless you specifically need to share a service with others.
-
-**At the end:** [Stop your Codespace](https://github.com/codespaces) to stop consuming compute time.
 
 ## AI agents
 
