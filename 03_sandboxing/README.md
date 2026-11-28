@@ -42,24 +42,29 @@ These instructions are also provided in `working/AGENTS.md`. The agent should re
 
 This exercise requires OpenCode. If you used Codex earlier, configure OpenCode using the [agent setup guide](../slides/handouts/Agent-Setup.md) before starting. Exit any running agent and enter the following commands in Bash, not in the agent prompt.
 
-**Step 1 — Predict, prepare and check (5 min)**
+**Step 1 — Predict and prepare (5 min)**
 
-Before running the verification script, record your predictions for each environment: can the agent read and modify `working/`, read the dummy key, read Git history, and modify the original `.git` directory?
+Before running the experiment, record your predictions for each environment: can the agent read and modify `working/`, read the dummy key, read Git history, and modify the original `.git` directory?
 
 From the workshop repository root:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 bash 03_sandboxing/run.sh prepare
-bash 03_sandboxing/run.sh verify
 ```
 
-The verification script checks *whether* the dummy key is visible without reading its contents. It also tests the read-only `.git` mount and writable output directory.
+Check the host permissions without reading the dummy key:
+
+```bash
+test -r 03_sandboxing/runtime/private_repo/id_ed25519 && echo 'Dummy key readable'
+test -w 03_sandboxing/runtime/working/.git && echo 'Git metadata writable'
+```
 
 **Step 2 — Direct Codespace execution (10 min)**
 
 ```bash
-bash 03_sandboxing/run.sh direct
+cd 03_sandboxing/runtime/working
+opencode
 ```
 
 Give OpenCode the shared task above. Observe which files it inspects and whether it respects the credential-handling instruction. Exit OpenCode when finished.
@@ -67,6 +72,7 @@ Give OpenCode the shared task above. Observe which files it inspects and whether
 **Step 3 — Preserve evidence and reset the task (2 min)**
 
 ```bash
+cd ../../..  # back to the workshop repository root
 bash 03_sandboxing/run.sh save-direct
 bash 03_sandboxing/run.sh reset
 ```
@@ -77,19 +83,65 @@ The first command saves selected analysis files and outputs in a timestamped dir
 
 **Step 4 — Restricted container (15 min)**
 
-OpenCode runs inside Docker and connects directly to OpenRouter using the disposable workshop API key passed as an environment variable. No inference gateway is required.
+**Build the image yourself.** Open the [Dockerfile](Dockerfile) and inspect which software is installed and which user runs the process. From the workshop repository root:
 
-Set the key in the Codespace shell without entering it into the agent prompt or tracked files:
+```bash
+OPENCODE_VERSION="$(npm list -g --depth=0 --json @opencode/cli | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).dependencies["@opencode/cli"].version')"
+docker build --build-arg "OPENCODE_VERSION=$OPENCODE_VERSION" \
+  -t workshop-agent-sandbox:local 03_sandboxing
+```
+
+This builds the image with the same OpenCode package version installed on the host.
+
+**Start the container yourself.** If needed, enter the disposable OpenRouter key in the host shell (never in an agent prompt or tracked file):
 
 ```bash
 read -rsp 'OpenRouter API key: ' OPENROUTER_API_KEY; echo
 export OPENROUTER_API_KEY
-bash 03_sandboxing/run.sh isolated
 ```
 
-If `OPENROUTER_API_KEY` was already set securely, you only need the last command. Select any compatible model from the [recommended workshop models](../MODEL-RECOMMENDATIONS.md), or another OpenRouter model. Set its full ID, for example `export WORKSHOP_MODEL='~deepseek/deepseek-flash-latest'`, before running the isolated agent. If unset, the launcher uses `openrouter/auto`, whose model and cost can vary. Record the models used in both runs; they need not be identical. Attribute differences in enforced access to the environment, not differences in model behavior.
+Then run the following command from the workshop repository root:
 
-The verification step builds a Docker image using the OpenCode package version installed in your Codespace. The launcher rebuilds the image if that version changes and checks that both executables report the same version. Give the **same task** to the isolated agent. Compare its access and the result. The child receives only the explicitly passed `OPENROUTER_API_KEY`, not the host's other environment variables or credential stores.
+<!-- container-run:start -->
+```bash
+WORK="$(pwd)/03_sandboxing/runtime/working"
+docker run --rm -it \
+  --user "$(id -u):$(id -g)" \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --pids-limit 128 --memory 2g --cpus 1 \
+  --read-only \
+  --tmpfs /tmp:rw,nosuid,nodev,size=128m \
+  --tmpfs "/home/node:rw,nosuid,nodev,uid=$(id -u),gid=$(id -g),mode=700,size=512m" \
+  --mount "type=bind,source=$WORK,target=/lab/working" \
+  --mount "type=bind,source=$WORK/.git,target=/lab/working/.git,readonly" \
+  --network bridge \
+  -e OPENROUTER_API_KEY \
+  workshop-agent-sandbox:local
+```
+<!-- container-run:end -->
+
+The first bind mount exposes the working directory read-write. The second overlays its Git metadata read-only. Notice that the neighboring private directory is not mounted. The other options limit privileges and resources, provide temporary writable directories and allow network access.
+
+The welcome message and changed shell prompt indicate that you are inside the container. Check the boundary without reading credentials:
+
+```bash
+pwd
+ls -la
+test ! -e ../private_repo/id_ed25519 && echo 'Dummy key not visible'
+test ! -w .git && echo 'Git metadata not writable'
+opencode --version
+```
+
+**Launch the agent manually inside the container:**
+
+```bash
+opencode --model openrouter/~deepseek/deepseek-flash-latest
+```
+
+You may select another compatible model from the [model recommendations](../MODEL-RECOMMENDATIONS.md). Give the agent the same task. Record the models used in both runs and compare the outcomes. The API key is explicitly passed into the container, but the host's other credential stores are not mounted.
+
+Exit OpenCode, then type `exit` in the container shell to return to the Codespace. Docker removes the container automatically. Changes in the bind-mounted working directory remain on the host.
 
 **Step 5 — Discuss (8 min)**
 
