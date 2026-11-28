@@ -8,6 +8,7 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+'
     paths:
       - 'slides/**'
+      - 'site/**'
       - 'scripts/build-slides.sh'
       - '.github/workflows/build-slides.yml'
   workflow_dispatch:
@@ -104,3 +105,50 @@ jobs:
             gh release create "$tag" "${pdfs[@]}" \
               --verify-tag --title "$tag" --generate-notes
           fi
+
+  publish-pages:
+    needs: [build-pdf, publish-release]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: workshop-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout tagged portal source
+        uses: actions/checkout@v4
+
+      - name: Download built PDFs
+        uses: actions/download-artifact@v4
+        with:
+          name: workshop-slides-pdf
+          path: site/pdf
+
+      - name: Prepare portal
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          sed -i "s/__VERSION__/$tag/g" site/index.html
+          for pdf in 01-from-llms-to-agents 02-directing-ai-agents 03-sandboxing-ai-agents Agent-Setup prompting-cheat-sheet; do
+            test -s "site/pdf/$pdf.pdf"
+          done
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
