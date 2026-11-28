@@ -10,6 +10,7 @@ on:
       - 'slides/**'
       - 'site/**'
       - 'scripts/build-slides.sh'
+      - 'scripts/check-slide-overflow.cjs'
       - '.github/workflows/build-slides.yml'
   workflow_dispatch:
 
@@ -34,6 +35,29 @@ jobs:
         run: pip install -r slides/requirements.txt
       - name: Build Marp PDFs
         run: bash scripts/build-slides.sh
+
+
+      - name: Render slide HTML for overflow checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in slides/decks/*.md; do
+            docker run --rm --init \
+              -v "$PWD:/home/marp/app" \
+              -e LANG=C.UTF-8 \
+              -e MARP_USER="$(id -u):$(id -g)" \
+              marpteam/marp-cli@sha256:3cf660df7b9737f875e57f7169dff0b08d1d3ab604ea2d655ab761102942fa42 \
+              --theme-set slides/themes/tu-ilmenau.css \
+              --output "${source%.md}.html" "$source"
+          done
+
+      - name: Install pinned overflow-check browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+
+      - name: Check vertical slide overflow
+        run: node scripts/check-slide-overflow.cjs slides/decks/*.html
 
       - name: Check generated agent setup Markdown
         run: diff -u slides/handouts/Agent-Setup.md slides/dist/Agent-Setup.md
