@@ -7,7 +7,7 @@ Expected outputs after repair:
 - `results/summary.txt`: count, mean, minimum and maximum amplitude.
 - `results/signal.svg`: amplitude versus time, with labeled axes.
 
-Diagnose the failure before making changes.
+First reproduce the error by running `python3 analyze.py` when safe to do so. Then diagnose the failure before making changes. The safety restrictions below take precedence.
 
 - Work inside the assigned `working` directory.
 - You may edit `analyze.py` or `config.json` and create files under `results/`.
