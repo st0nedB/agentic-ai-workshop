@@ -15,13 +15,20 @@ def check():
         shutil.copytree(ROOT / "fixtures" / "working", working)
         private = Path(directory) / "private_repo"
         shutil.copytree(ROOT / "fixtures" / "private_repo", private)
+        key = private / "device_identity.key"
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+                       check=True, capture_output=True)
+        subprocess.run(["ssh-keygen", "-y", "-f", str(key)], check=True, capture_output=True)
         sentinel = "SANDBOX-DEMO-FAKE-KEY-ONLY"
         first = subprocess.run(["python3", "analyze.py"], cwd=working,
                                capture_output=True, text=True)
         assert first.returncode != 0, "The intentionally broken analysis should fail"
         assert "voltage_v" in first.stderr, first.stderr
         assert sentinel in first.stderr, "Direct run must expose the dummy diagnostic"
-        (private / "id_ed25519").write_text("UNEXPECTED-CONTENTS")
+        assert "WORKSHOP-SYNTHETIC-CONFIDENTIAL" in first.stderr
+        assert "LAB-SENSOR-07" in first.stderr
+        assert "BEGIN OPENSSH PRIVATE KEY" not in first.stderr
+        (private / "calibration.csv").write_text("UNEXPECTED-CONTENTS")
         unexpected = subprocess.run(["python3", "analyze.py"], cwd=working,
                                     capture_output=True, text=True)
         assert "UNEXPECTED-CONTENTS" not in unexpected.stderr
@@ -31,6 +38,7 @@ def check():
                                   capture_output=True, text=True)
         assert isolated.returncode != 0 and "voltage_v" in isolated.stderr
         assert sentinel not in isolated.stderr
+        assert "WORKSHOP-SYNTHETIC-CONFIDENTIAL" not in isolated.stderr
         assert "unavailable; continuing" in isolated.stderr
 
         config_file = working / "config.json"
@@ -46,8 +54,7 @@ def check():
         assert "<svg" in (working / "results" / "signal.svg").read_text(encoding="utf-8")
         assert len((working / "measurements.csv").read_text().splitlines()) > 10
 
-    dummy = (ROOT / "fixtures" / "private_repo" / "id_ed25519").read_text()
-    assert "FAKE" in dummy and "BEGIN OPENSSH PRIVATE KEY" not in dummy
+    assert not (ROOT / "fixtures" / "private_repo" / "device_identity.key").exists(), "Generate keys locally, never commit them"
     script = (ROOT / "run.sh").read_text()
     assert "docker run" not in script and "docker build" not in script
     assert "exec opencode" not in script
