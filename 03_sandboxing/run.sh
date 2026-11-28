@@ -116,53 +116,13 @@ print("  Results: writable")
     [ -n "${OPENROUTER_API_KEY:-}" ] || {
       echo "OPENROUTER_API_KEY is required in the parent Codespace shell." >&2; exit 1
     }
-    IP="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')"
-    [ -n "$IP" ] && [ "$IP" != "<no value>" ] || {
-      echo "No Docker bridge IP found." >&2; exit 1
-    }
-    PORT="${WORKSHOP_GATEWAY_PORT:-8765}"
     MODEL="${WORKSHOP_MODEL:-openrouter/auto}"
-    python3 "$ROOT/gateway.py" --bind "$IP" --port "$PORT" --model "$MODEL" &
-    GATEWAY_PID=$!
-    trap 'kill "$GATEWAY_PID" 2>/dev/null || true' EXIT
-    READY=0
-    for _ in {1..20}; do
-      if curl -fsS --max-time 1 "http://$IP:$PORT/health" >/dev/null 2>&1; then
-        READY=1; break
-      fi
-      kill -0 "$GATEWAY_PID" 2>/dev/null || break
-      sleep 0.25
-    done
-    [ "$READY" = 1 ] || { echo "Internal inference gateway failed." >&2; exit 1; }
-    export WORKSHOP_GATEWAY_BASE_URL="http://$IP:$PORT/v1"
-    export WORKSHOP_GATEWAY_MODEL="$MODEL"
-    OPENCODE_CONFIG_CONTENT="$(python3 - <<'PY'
-import json, os
-base = os.environ["WORKSHOP_GATEWAY_BASE_URL"]
-model = os.environ["WORKSHOP_GATEWAY_MODEL"]
-print(json.dumps({
-    "$schema": "https://opencode.ai/config.json",
-    "provider": {
-        "workshop_gateway": {
-            "npm": "@opencode/ai/providers/openai-compatible",
-            "name": "Workshop inference relay",
-            "options": {"baseURL": base, "apiKey": "not-a-secret"},
-            "models": {model: {
-                "name": "Workshop model",
-                "limit": {"context": 128000, "output": 8192}
-            }}
-        }
-    },
-    "model": "workshop_gateway/" + model
-}))
-PY
-)"
-    export OPENCODE_CONFIG_CONTENT
+    export OPENROUTER_API_KEY
     container_args
     echo "ISOLATED: working directory mounted read-write, .git mounted read-only."
-    echo "Neighboring dummy key excluded. Real model API key stays in the parent."
+    echo "Neighboring dummy key excluded. The disposable OpenRouter API key is available inside the container."
     docker run -it "${RUN_ARGS[@]}" --network bridge \
-      -e OPENCODE_CONFIG_CONTENT -e HOME=/home/node "$IMAGE" opencode
+      -e OPENROUTER_API_KEY -e HOME=/home/node "$IMAGE" opencode --model "openrouter/$MODEL"
     ;;
   *) usage >&2; exit 2 ;;
 esac
