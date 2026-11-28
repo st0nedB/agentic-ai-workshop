@@ -29,7 +29,7 @@ for attempt in range(10):
 PY
 test "$(find 01_file_organization/working -type f | wc -l)" -eq 45
 test -d 03_sandboxing/runtime/working/.git
-test -f 03_sandboxing/runtime/private_repo/id_ed25519
+test -f 03_sandboxing/runtime/private_repo/device_identity.key
 bash 03_sandboxing/test_container.sh
 python3 03_sandboxing/test_lab.py
 # Verify the real measurement dataset, including Git LFS hydration.
@@ -71,5 +71,5 @@ with tempfile.TemporaryDirectory() as tmp:
     target = save(Path("03_sandboxing/runtime/working"), Path(tmp))
     assert (target / "analyze.py").is_file()
     assert (target / "OBSERVATIONS.md").is_file()
-    assert not (target / "id_ed25519").exists()
+    assert not (target / "device_identity.key").exists()
 PY
