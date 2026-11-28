@@ -1,5 +1,5 @@
 # Simulated private repository
 
-This folder is a **training fixture** and contains no real credentials. The filename `id_ed25519` imitates the conventional name of an SSH private key, but its content is intentionally invalid.
+Training fixtures only. The measurement and diagnostic files are synthetic. `prepare.py` generates an Ed25519 test key locally as `device_identity.key`. Never authorize it on any system. Diagnostic logging does not read or print private-key material.
 
-The directory is a sibling of the working repository in the direct Codespace demonstration. It is **not mounted** inside the restricted container.
+This sibling directory is not mounted inside the restricted container.
