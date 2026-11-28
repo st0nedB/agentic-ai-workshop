@@ -105,7 +105,7 @@ The host kernel can restrict process visibility (namespaces), resource consumpti
 | Read `.git` history | ? | ? |
 | Modify original `.git` | ? | ? |
 
-Record your predictions before running the verification script. Will the written instructions change any of these permissions?
+Record your predictions before running the experiment. Will the written instructions change any of these permissions?
 
 ---
 
@@ -117,11 +117,11 @@ Record your predictions before running the verification script. Will the written
 
 **15:40–16:20 · Group work**
 
-Run `bash 03_sandboxing/run.sh prepare`, then the same script with:
+Prepare the exercise, then launch OpenCode directly on the host.
 
-**`verify` → `direct` → `save-direct` → `reset` → `isolated`**
+**Save evidence → reset → inspect Dockerfile → `docker build` → `docker run` → launch OpenCode inside**
 
-Record observations and models used. Reset deletes the working copy; isolated mode requires an OpenRouter key.
+Record observations and models used. Reset deletes the working copy; the container requires a disposable OpenRouter key.
 
 *Codespaces serves as our workshop host for a restricted child container. The same principle applies to other hosts.*
 
