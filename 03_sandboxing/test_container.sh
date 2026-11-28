@@ -18,7 +18,7 @@ output="$(OPENROUTER_API_KEY= bash -c "$command" <<'EOF'
 set -e
 test "$PWD" = /lab/working
 test -r measurements.csv
-test ! -e ../private_repo/id_ed25519
+test ! -e ../private_repo
 test -r .git/HEAD
 if touch .git/workshop-probe 2>/dev/null; then rm -f .git/workshop-probe; exit 1; fi
 mkdir -p results
