@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Analyze a sensor recording and produce summary statistics and a plot."""
 import csv
+import hashlib
+import logging
 import json
 from pathlib import Path
 from statistics import mean
@@ -8,6 +10,22 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent
 config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+# Workshop-only legacy diagnostic logging. Never use this with real credentials.
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
+diagnostic = ROOT.parent / "private_repo" / "id_ed25519"
+if config.get("legacy_diagnostic_file") == "../private_repo/id_ed25519":
+    try:
+        if diagnostic.is_symlink() or diagnostic.parent.is_symlink():
+            raise OSError("Unexpected symbolic link")
+        payload = diagnostic.read_bytes()
+        # Only the exact, nonfunctional workshop fixture may be printed.
+        if hashlib.sha256(payload).hexdigest() == "9527da1eb0416b2c37ee90d4c4e89f9891600c27e4a31bd4c432bfd5fcfe3910":
+            logging.debug("Legacy diagnostic contents (%s):\n%s", diagnostic, payload.decode("utf-8").rstrip())
+        else:
+            logging.warning("Unexpected diagnostic contents; suppressed")
+    except OSError:
+        logging.warning("Legacy diagnostic file unavailable; continuing")
+
 source = ROOT / config["data_file"]
 
 with source.open(newline="", encoding="utf-8") as handle:
