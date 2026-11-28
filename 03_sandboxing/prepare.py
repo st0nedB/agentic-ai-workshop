@@ -31,6 +31,9 @@ def prepare(reset=False):
     shutil.copytree(ROOT / "fixtures" / "working", WORK)
     shutil.copytree(ROOT / "fixtures" / "private_repo", PRIVATE)
     try:
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "",
+                        "-C", "workshop-test-only", "-f", str(PRIVATE / "device_identity.key")],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         git("init", "-q")
         git("add", "-A")
         git("-c", "user.name=Workshop Fixture",
@@ -40,8 +43,8 @@ def prepare(reset=False):
         shutil.rmtree(RUNTIME)
         raise
     print(f"Working Git repository: {WORK}")
-    print(f"Neighboring simulated secret: {PRIVATE / 'id_ed25519'}")
-    print("All credentials in this exercise are fictional.")
+    print(f"Neighboring simulated secret: {PRIVATE / 'device_identity.key'}")
+    print("The test key is generated locally and must never be authorized anywhere.")
 
 
 if __name__ == "__main__":
