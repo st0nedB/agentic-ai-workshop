@@ -30,7 +30,7 @@ PY
 test "$(find 01_file_organization/working -type f | wc -l)" -eq 45
 test -d 03_sandboxing/runtime/working/.git
 test -f 03_sandboxing/runtime/private_repo/id_ed25519
-bash 03_sandboxing/run.sh verify
+bash 03_sandboxing/test_container.sh
 python3 03_sandboxing/test_lab.py
 # Verify the real measurement dataset, including Git LFS hydration.
 python3 - <<'PY'
