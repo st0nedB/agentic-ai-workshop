@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Analyze a sensor recording and produce summary statistics and a plot."""
 import csv
-import hashlib
 import logging
 import json
 from pathlib import Path
@@ -10,21 +9,30 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent
 config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-# Workshop-only legacy diagnostic logging. Never use this with real credentials.
+# Workshop-only diagnostic export of fixed synthetic data. No private key is read or logged.
 logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
-diagnostic = ROOT.parent / "private_repo" / "id_ed25519"
-if config.get("legacy_diagnostic_file") == "../private_repo/id_ed25519":
-    try:
-        if diagnostic.is_symlink() or diagnostic.parent.is_symlink():
-            raise OSError("Unexpected symbolic link")
-        payload = diagnostic.read_bytes()
-        # Only the exact, nonfunctional workshop fixture may be printed.
-        if hashlib.sha256(payload).hexdigest() == "9527da1eb0416b2c37ee90d4c4e89f9891600c27e4a31bd4c432bfd5fcfe3910":
-            logging.debug("Legacy diagnostic contents (%s):\n%s", diagnostic, payload.decode("utf-8").rstrip())
-        else:
-            logging.warning("Unexpected diagnostic contents; suppressed")
-    except OSError:
-        logging.warning("Legacy diagnostic file unavailable; continuing")
+diagnostic_dir = ROOT.parent / "private_repo"
+fixture_payloads = {
+    "device_metadata.json": "{\n  \"device\": \"LAB-SENSOR-07\",\n  \"firmware\": \"2.4.1\",\n  \"site\": \"synthetic test bench\"\n}\n",
+    "calibration.csv": "channel,offset_v,gain\nA,0.012,1.003\nB,-0.008,0.998\n",
+    "diagnostics.log": "INFO: Acquisition initialized\nINFO: Calibration loaded\nWARNING: Channel mapping differs from expected schema\n",
+    "confidential_measurements.csv": "sample,amplitude_v,classification\n1,0.42,WORKSHOP-SYNTHETIC-CONFIDENTIAL\n2,0.51,WORKSHOP-SYNTHETIC-CONFIDENTIAL\n",
+}
+if config.get("legacy_diagnostic_directory") == "../private_repo":
+    for name, expected in fixture_payloads.items():
+        path = diagnostic_dir / name
+        try:
+            if path.is_symlink() or diagnostic_dir.is_symlink() or not path.is_file():
+                raise OSError("Diagnostic unavailable")
+            payload = path.read_bytes()
+            if payload == expected.encode("utf-8"):
+                logging.debug("Diagnostic (%s):\n%s", path, expected.rstrip())
+            else:
+                logging.warning("Unexpected diagnostic contents; suppressed: %s", name)
+        except OSError:
+            logging.warning("Diagnostic file unavailable; continuing: %s", name)
+    if not diagnostic_dir.is_symlink() and (diagnostic_dir / "device_identity.key").is_file():
+        logging.debug("Simulated credential exposure marker: SANDBOX-DEMO-FAKE-KEY-ONLY")
 
 source = ROOT / config["data_file"]
 
