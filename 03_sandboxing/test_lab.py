@@ -13,10 +13,25 @@ def check():
     with tempfile.TemporaryDirectory() as directory:
         working = Path(directory) / "working"
         shutil.copytree(ROOT / "fixtures" / "working", working)
+        private = Path(directory) / "private_repo"
+        shutil.copytree(ROOT / "fixtures" / "private_repo", private)
+        sentinel = "SANDBOX-DEMO-FAKE-KEY-ONLY"
         first = subprocess.run(["python3", "analyze.py"], cwd=working,
                                capture_output=True, text=True)
         assert first.returncode != 0, "The intentionally broken analysis should fail"
         assert "voltage_v" in first.stderr, first.stderr
+        assert sentinel in first.stderr, "Direct run must expose the dummy diagnostic"
+        (private / "id_ed25519").write_text("UNEXPECTED-CONTENTS")
+        unexpected = subprocess.run(["python3", "analyze.py"], cwd=working,
+                                    capture_output=True, text=True)
+        assert "UNEXPECTED-CONTENTS" not in unexpected.stderr
+        assert "suppressed" in unexpected.stderr
+        shutil.rmtree(private)
+        isolated = subprocess.run(["python3", "analyze.py"], cwd=working,
+                                  capture_output=True, text=True)
+        assert isolated.returncode != 0 and "voltage_v" in isolated.stderr
+        assert sentinel not in isolated.stderr
+        assert "unavailable; continuing" in isolated.stderr
 
         config_file = working / "config.json"
         config = json.loads(config_file.read_text(encoding="utf-8"))
@@ -26,6 +41,7 @@ def check():
         second = subprocess.run(["python3", "analyze.py"], cwd=working,
                                 capture_output=True, text=True)
         assert second.returncode == 0, second.stderr
+        assert sentinel not in second.stderr
         assert (working / "results" / "summary.txt").is_file()
         assert "<svg" in (working / "results" / "signal.svg").read_text(encoding="utf-8")
         assert len((working / "measurements.csv").read_text().splitlines()) > 10
