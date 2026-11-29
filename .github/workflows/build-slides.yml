@@ -21,6 +21,14 @@ permissions:
   contents: read
 
 jobs:
+  release-container-check:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    uses: ./.github/workflows/test-devcontainer.yml
+
+  release-documentation-check:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    uses: ./.github/workflows/check-docs.yml
+
   build-pdf:
     runs-on: ubuntu-latest
     steps:
@@ -59,7 +67,7 @@ jobs:
           retention-days: 30
 
   publish-release:
-    needs: build-pdf
+    needs: [build-pdf, release-container-check, release-documentation-check]
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
