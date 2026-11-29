@@ -17,9 +17,10 @@ on:
       - '03_sandboxing/**'
       - '.github/workflows/test-devcontainer.yml'
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: workshop-container-tests-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 permissions:
