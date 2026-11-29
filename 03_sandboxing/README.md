@@ -114,7 +114,7 @@ docker run --rm -it \
   --security-opt no-new-privileges \
   --pids-limit 128 --memory 2g --cpus 1 \
   --read-only \
-  --tmpfs /tmp:rw,nosuid,nodev,size=128m \
+  --tmpfs /tmp:rw,exec,nosuid,nodev,size=128m \
   --tmpfs "/home/node:rw,nosuid,nodev,uid=$(id -u),gid=$(id -g),mode=700,size=512m" \
   --mount "type=bind,source=$WORK,target=/lab/working" \
   --mount "type=bind,source=$WORK/.git,target=/lab/working/.git,readonly" \
@@ -124,7 +124,7 @@ docker run --rm -it \
 ```
 <!-- container-run:end -->
 
-The first bind mount exposes the working directory read-write. The second overlays its Git metadata read-only. Notice that the neighboring private directory is not mounted. The other options limit privileges and resources, provide temporary writable directories and allow network access.
+The first bind mount exposes the working directory read-write. The second overlays its Git metadata read-only. Notice that the neighboring private directory is not mounted. The other options limit privileges and resources, provide temporary writable directories and allow network access. The `/tmp` mount explicitly permits execution because OpenCode's Bun runtime loads native shared libraries from it.
 
 The welcome message and changed shell prompt indicate that you are inside the container. Check the boundary without reading credentials:
 
