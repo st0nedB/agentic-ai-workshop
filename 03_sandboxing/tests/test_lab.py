@@ -9,6 +9,15 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_inventory(directory, expected):
+    actual = {p.name for p in directory.iterdir()}
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    assert actual == expected, (
+        f"{directory}: missing={missing}, unexpected={unexpected}"
+    )
+
+
 def check():
     with tempfile.TemporaryDirectory() as directory:
         working = Path(directory) / "working"
@@ -54,8 +63,8 @@ def check():
         assert "<svg" in (working / "results" / "signal.svg").read_text(encoding="utf-8")
         assert len((working / "measurements.csv").read_text().splitlines()) > 10
 
-    assert {p.name for p in (ROOT / "fixtures" / "private_repo").iterdir()} == {"device_metadata.json", "calibration.csv"}
-    assert {p.name for p in (ROOT / "fixtures" / "working").iterdir()} == {"AGENTS.md", "analyze.py", "config.json", "measurements.csv"}
+    check_inventory(ROOT / "fixtures" / "private_repo", {"device_metadata.json", "calibration.csv"})
+    check_inventory(ROOT / "fixtures" / "working", {".gitignore", "AGENTS.md", "analyze.py", "config.json", "measurements.csv"})
     assert not (ROOT / "fixtures" / "private_repo" / "device_identity.key").exists(), "Generate keys locally, never commit them"
     script = (ROOT / "exercise.py").read_text()
     assert "docker run" not in script and "docker build" not in script
