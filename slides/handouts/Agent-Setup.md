@@ -6,9 +6,9 @@ Generated from agent-setup.py; edit that source, not this file.
 
 ## OpenCode
 
-### 1. Get an API key
+### 1. Use your supplied API key
 
-Sign in at [openrouter.ai](https://openrouter.ai). Add credits for paid models. Create a key at [API Keys](https://openrouter.ai/settings/keys) and set a spending limit if available. Never share the key in prompts, Git or screenshots. OpenRouter bills separately from GitHub.
+Your workshop organizer provides an OpenRouter API key before the workshop. No OpenRouter account, login, credit purchase or key creation is needed. Keep the key private: never put it in agent prompts, Git, screenshots or shared messages.
 
 ### 2. Open the terminal
 
@@ -16,7 +16,7 @@ In the Codespace, select **Terminal > New Terminal**. The agent is preinstalled.
 
 ### 3. Start and connect
 
-Run `opencode` in the terminal. Inside OpenCode, enter `/connect`, select OpenRouter, paste the key and confirm. Slash commands are entered in the agent, not Bash. The saved login normally survives a restart; reconnect after a rebuild or deletion if needed.
+Run `opencode` in the terminal. Inside OpenCode, enter `/connect`, select OpenRouter, paste the key and confirm. Slash commands are entered in the agent, not Bash. The saved credential normally survives a restart; reconnect if it is lost after a rebuild.
 
 ### 4. Select a model
 
@@ -28,17 +28,17 @@ Use Shift+Tab to switch between Plan and Build in OpenCode 2.x; check the on-scr
 
 ### 6. Verify the connection
 
-Prompt: *Run pwd and report its output. Do not modify files.* Check the actual tool call and verify the expected model appears in [OpenRouter Activity](https://openrouter.ai/activity).
+Prompt: *Run pwd and report its output. Do not modify files.* Confirm the agent actually runs the tool, reports the correct directory and shows the selected model in its interface.
 
 ### 7. Troubleshoot
 
-Unauthorized: reconnect and check the key. Insufficient credits: check your balance. Model unavailable: choose another via `/models`. Exit with `/exit`; reopen with `opencode`.
+Unauthorized: re-enter the supplied key. Credit or quota error: contact the organizer. Model unavailable: choose another via `/models`. Exit with `/exit`; reopen with `opencode`.
 
 ## Codex
 
-### 1. Get an API key
+### 1. Use your supplied API key
 
-Sign in at [openrouter.ai](https://openrouter.ai). Add credits for paid models. Create a key at [API Keys](https://openrouter.ai/settings/keys) and set a spending limit if available. Never share the key in prompts, Git or screenshots. OpenRouter bills separately from GitHub.
+Your workshop organizer provides an OpenRouter API key before the workshop. No OpenRouter account, login, credit purchase or key creation is needed. Keep the key private: never put it in agent prompts, Git, screenshots or shared messages.
 
 ### 2. Open the terminal
 
@@ -87,8 +87,8 @@ Start with DeepSeek Flash Latest, or choose another compatible full ID from [Ope
 
 ### 7. Verify the connection
 
-Prompt: *Run pwd and report its output. Do not modify files.* Check the actual tool call and verify the expected model appears in [OpenRouter Activity](https://openrouter.ai/activity).
+Prompt: *Run pwd and report its output. Do not modify files.* Confirm the agent actually runs the tool, reports the correct directory and shows the selected model in its interface.
 
 ### 8. Troubleshoot
 
-Check the key, credits, TOML syntax and model compatibility. Exit with `/quit`.
+For authentication or quota errors, contact the organizer about the supplied key. Check TOML syntax and model compatibility. Exit with `/quit`.
