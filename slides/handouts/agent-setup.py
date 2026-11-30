@@ -73,16 +73,16 @@ def code(value):
     return '<font name="Courier">' + escape(value).replace(" ", "&#160;").replace("\n", "<br/>") + '</font>'
 
 
-KEY = ('Get an API key', 'Sign in at <link href="https://openrouter.ai">openrouter.ai</link>. Add credits for paid models. Create a key at <link href="https://openrouter.ai/settings/keys">API Keys</link> and set a spending limit if available. Never share the key in prompts, Git or screenshots. OpenRouter bills separately from GitHub.')
+KEY = ('Use your supplied API key', 'Your workshop organizer provides an OpenRouter API key before the workshop. No OpenRouter account, login, credit purchase or key creation is needed. Keep the key private: never put it in agent prompts, Git, screenshots or shared messages.')
 TERMINAL = ('Open the terminal', 'In the Codespace, select <b>Terminal &gt; New Terminal</b>. The agent is preinstalled. Check the repository root with ' + code('git rev-parse --show-toplevel') + '. Start the agent in the relevant exercise folder to focus its context; this is not a security boundary.')
-TEST = ('Verify the connection', 'Prompt: <i>Run pwd and report its output. Do not modify files.</i> Check the actual tool call and verify the expected model appears in <link href="https://openrouter.ai/activity">OpenRouter Activity</link>. ')
+TEST = ('Verify the connection', 'Prompt: <i>Run pwd and report its output. Do not modify files.</i> Confirm the agent actually runs the tool, reports the correct directory and shows the selected model in its interface.')
 OPEN_CODE = [
     KEY, TERMINAL,
-    ('Start and connect', 'Run ' + code('opencode') + ' in the terminal. Inside OpenCode, enter ' + code('/connect') + ', select OpenRouter, paste the key and confirm. Slash commands are entered in the agent, not Bash. The saved login normally survives a restart; reconnect after a rebuild or deletion if needed.'),
+    ('Start and connect', 'Run ' + code('opencode') + ' in the terminal. Inside OpenCode, enter ' + code('/connect') + ', select OpenRouter, paste the key and confirm. Slash commands are entered in the agent, not Bash. The saved credential normally survives a restart; reconnect if it is lost after a rebuild.'),
     ('Select a model', 'Enter ' + code('/models') + ' and choose DeepSeek Flash Latest or another OpenRouter model with tool-calling support. Check prices at <link href="https://openrouter.ai/models">OpenRouter Models</link> and verify the selected model.'),
     ('Plan and build', 'Use Shift+Tab to switch between Plan and Build in OpenCode 2.x; check the on-screen shortcut if it differs. Review the plan before allowing edits.'),
     TEST,
-    ('Troubleshoot', 'Unauthorized: reconnect and check the key. Insufficient credits: check your balance. Model unavailable: choose another via ' + code('/models') + '. Exit with ' + code('/exit') + '; reopen with ' + code('opencode') + '.'),
+    ('Troubleshoot', 'Unauthorized: re-enter the supplied key. Credit or quota error: contact the organizer. Model unavailable: choose another via ' + code('/models') + '. Exit with ' + code('/exit') + '; reopen with ' + code('opencode') + '.'),
 ]
 CODEX = [
     KEY, TERMINAL,
@@ -91,7 +91,7 @@ CODEX = [
     ('Configure provider', code('model = "~deepseek/deepseek-flash-latest"\nmodel_provider = "openrouter"\n\n[model_providers.openrouter]\nname = "OpenRouter"\nbase_url = "https://openrouter.ai/api/v1"\nwire_api = "responses"\n\n[model_providers.openrouter.auth]\ncommand = "sh"\nargs = ["-c", "echo $OPENROUTER_API_KEY"]') + '<br/>Save with Ctrl+O, Enter; exit with Ctrl+X.'),
     ('Start Codex', 'Start with DeepSeek Flash Latest, or choose another compatible full ID from <link href="https://openrouter.ai/models">OpenRouter Models</link> with Responses API and tool support. Run ' + code('codex') + ' in the same terminal. Use ' + code('/model') + ' or ' + code('/status') + ' inside Codex.'),
     TEST,
-    ('Troubleshoot', 'Check the key, credits, TOML syntax and model compatibility. Exit with ' + code('/quit') + '.'),
+    ('Troubleshoot', 'For authentication or quota errors, contact the organizer about the supplied key. Check TOML syntax and model compatibility. Exit with ' + code('/quit') + '.'),
 ]
 
 
