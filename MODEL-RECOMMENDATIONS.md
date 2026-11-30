@@ -20,7 +20,7 @@ As an example, one million input tokens and 100,000 output tokens cost about $0.
 
 If you do not want to spend money, you can also try [OpenRouter Free](https://openrouter.ai/openrouter/free). However, free models have request limits that you may reach rather quickly during a workshop like this.
 
-I recommend setting a spending limit on your API key and occasionally checking your [usage](https://openrouter.ai/activity).
+For the workshop, your organizer supplies the API key and manages its spending limit. You do not need an OpenRouter account or access to the usage dashboard.
 
 ## Using your chosen model
 
