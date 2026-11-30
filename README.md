@@ -30,14 +30,14 @@ The numbered directories correspond to the three workshop blocks. Exercises 2 an
 
 ## Get started
 
-You need a GitHub account and an API key or another form of model access supported by your chosen agent. The setup guides use [OpenRouter](https://openrouter.ai/), which may require purchased credits.
+You need a GitHub account. The workshop organizer will provide an [OpenRouter](https://openrouter.ai/) API key before the workshop; no OpenRouter account or login is required.
 
 1. **Sign in to GitHub**.
 2. Resume your existing Codespace or select **Create codespace** (preferably **2 cores**) if you do not have one.
 3. Wait for **VS Code** to open.
 4. Open the terminal and configure your chosen AI agent using the instructions below.
 
-**Costs:** GitHub Codespaces and model inference are billed separately. Codespaces usage is free within your included allowance. A 4-core Codespace consumes that compute allowance twice as fast as a 2-core Codespace, giving you half as many free runtime hours. Model costs depend on your provider and selected model. Never put API keys in prompts or tracked files.
+**Costs:** GitHub Codespaces and model inference are billed separately. Codespaces usage is free within your included allowance. A 4-core Codespace consumes that compute allowance twice as fast as a 2-core Codespace, giving you half as many free runtime hours. Model usage is charged against the supplied API key's allowance, not your personal OpenRouter account. Never put API keys in prompts or tracked files.
 
 **Idle timeout:** Codespaces automatically stop after 30 minutes of inactivity by default, which can interrupt agent work. I recommend increasing the idle timeout to 60 minutes in your [GitHub Codespaces settings](https://github.com/settings/codespaces).
 
